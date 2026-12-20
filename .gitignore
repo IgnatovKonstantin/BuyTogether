@@ -1,8 +1,12 @@
+.idea/
+*.iml
+out/
+
+target/
+HELP.md
+
+*.class
 *.log
 logs/
 
-*.class
-.idea/
-target/
 .env
-

@@ -15,7 +15,7 @@ CREATE TABLE shopping_group (
     created_at timestamptz NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE group_member (  
+CREATE TABLE group_member (
     user_id bigint NOT NULL REFERENCES app_user(user_id) ON DELETE CASCADE,
     group_id bigint NOT NULL REFERENCES shopping_group(group_id) ON DELETE CASCADE,
     joined_at timestamptz NOT NULL DEFAULT NOW(),
@@ -56,7 +56,7 @@ CREATE TABLE shopping_item (
     created_at timestamptz NOT NULL DEFAULT NOW(),
     updated_at timestamptz NOT NULL DEFAULT NOW() CHECK (updated_at >= created_at),
 
-    CONSTRAINT check_item_assignment 
+    CONSTRAINT check_item_assignment
         CHECK ((status = 'FREE' AND assignee_id IS NULL) OR (status IN ('IN_PROGRESS', 'BOUGHT') AND assignee_id IS NOT NULL))
 );
 
@@ -75,7 +75,7 @@ CREATE TABLE activity_record (
     operation_id uuid NOT NULL,
     created_at timestamptz NOT NULL DEFAULT NOW(),
 
-    CONSTRAINT check_item 
+    CONSTRAINT check_item
         CHECK ((action_type IN ('LIST_CREATED', 'LIST_UPDATED', 'LIST_DELETED') AND item_id IS NULL AND item_name IS NULL)
             OR (action_type IN ('ITEM_CREATED', 'ITEM_UPDATED', 'ITEM_DELETED', 'ITEM_TAKEN', 'ITEM_ASSIGNED', 'ITEM_UNASSIGNED', 'ITEM_DECLINED', 'ITEM_BOUGHT') AND item_id IS NOT NULL AND item_name IS NOT NULL))
 );
