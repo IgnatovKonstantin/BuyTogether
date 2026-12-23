@@ -17,11 +17,24 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/api/auth/register", "/api/auth/csrf").permitAll()
+                        auth.requestMatchers("/api/auth/register",
+                                        "/api/auth/csrf",
+                                        "/register.html",
+                                        "/login.html",
+                                        "/style.css",
+                                        "/app.js",
+                                        "/logo.webp").permitAll()
                                 .anyRequest().authenticated()
                 )
-                .formLogin(form -> form.permitAll())
-                .logout(logout -> logout.permitAll());
+                .formLogin(form -> form
+                        .loginPage("/login.html")
+                        .loginProcessingUrl("/login")
+                        .defaultSuccessUrl("/", true)
+                        .failureUrl("/login.html?error")
+                        .permitAll())
+                .logout(logout -> logout
+                        .logoutSuccessUrl("/login.html")
+                        .permitAll());
 
         return http.build();
     }

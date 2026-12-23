@@ -7,6 +7,8 @@ import ru.ignatov.buytogether.group.dto.CreateGroupRequest;
 import ru.ignatov.buytogether.group.dto.GroupResponse;
 import ru.ignatov.buytogether.group.dto.JoinGroupRequest;
 import ru.ignatov.buytogether.group.dto.MemberResponse;
+import ru.ignatov.buytogether.shoppingitem.ShoppingItem;
+import ru.ignatov.buytogether.shoppingitem.ShoppingItemRepository;
 import ru.ignatov.buytogether.user.AppUser;
 import ru.ignatov.buytogether.user.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -20,6 +22,7 @@ import java.util.List;
 public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupMemberRepository groupMemberRepository;
+    private final ShoppingItemRepository shoppingItemRepository;
     private final UserRepository userRepository;
 
     private AppUser getUser(String email) {
@@ -142,6 +145,11 @@ public class GroupService {
     }
 
     private void deleteMembership(Long userId, Long groupId) {
+        List<ShoppingItem> items = shoppingItemRepository.findActiveItemsInGroup(userId, groupId);
+        for (ShoppingItem item : items) {
+            item.release();
+        }
+
         GroupMemberId memberId = new GroupMemberId(userId, groupId);
         groupMemberRepository.deleteById(memberId);
     }

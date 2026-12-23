@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BuyTogether</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="/logo.webp">
+    <script src="/app.js" defer></script>
+    <script src="/events.js" defer></script>
+    <script src="/items.js" defer></script>
+</head>
+
+<body>
+<header>
+    <div class="brand">
+        <img src="/logo.webp" alt="">
+        <h1>Buy<span>Together</span></h1>
+    </div>
+
+    <div class="user-info">
+        <span id="currentUser"></span>
+        <form id="logoutForm" action="/logout" method="post">
+            <input type="hidden" id="logoutCsrf">
+            <button class="logout-button" type="submit" disabled>Выйти</button>
+        </form>
+    </div>
+</header>
+
+<main class="container">
+    <aside class="card sidebar">
+        <h2>Мои группы</h2>
+        <div id="groups"></div>
+        <hr>
+        <h3>Создать группу</h3>
+        <form id="createGroupForm">
+            <input id="groupName" type="text" placeholder="Название группы" maxlength="100" required>
+            <input id="groupDescription" type="text" placeholder="Описание">
+            <button type="submit">Создать</button>
+        </form>
+
+        <hr>
+
+        <h3>Вступить в группу</h3>
+        <form id="joinGroupForm">
+            <input id="inviteCode" type="text" placeholder="Код приглашения" required>
+            <button type="submit">Вступить</button>
+        </form>
+        <p id="message" class="message"></p>
+    </aside>
+
+    <section class="card content">
+        <h2 id="selectedGroupName">Выберите группу</h2>
+        <p id="selectedGroupDescription"></p>
+        <div id="groupInfo" hidden>
+            <details>
+                <summary>Участники и код приглашения</summary>
+                <code id="selectedInviteCode"></code>
+                <div id="members"></div>
+            </details>
+
+            <hr>
+            <fieldset id="planner">
+                <h3>Мероприятия</h3>
+                <div id="events" class="choices"></div>
+                <div class="row">
+                    <details id="eventBox">
+                        <summary>＋ Создать мероприятие</summary>
+                        <form id="createEvent">
+                            <input id="eventName" placeholder="Название мероприятия" maxlength="100" required>
+                            <label>Дата и время<input type="datetime-local" id="eventDate" required></label>
+                            <input id="eventNote" placeholder="Описание">
+                            <button>Создать</button>
+                        </form>
+                    </details>
+                    <button type="button" class="link danger" id="removeEvent" hidden>Удалить мероприятие</button>
+                </div>
+                <p id="eventInfo"></p>
+                <div id="listBox" hidden>
+                    <hr>
+                    <h3>Списки покупок</h3>
+                    <div id="lists" class="choices"></div>
+                    <form id="createList">
+                        <input id="listName" placeholder="Название нового списка" maxlength="100" required>
+                        <button>Добавить список</button>
+                    </form>
+                    <div id="listActions" hidden>
+                        <button type="button" class="link" id="renameList">Переименовать</button>
+                        <button type="button" class="link danger" id="removeList">Удалить список</button>
+                    </div>
+                    <form id="editList" hidden>
+                        <input id="newListName" maxlength="100" required>
+                        <button>Сохранить</button>
+                        <button type="button" class="link" id="cancelRename">Отмена</button>
+                    </form>
+                    <fieldset id="itemBox" hidden>
+                        <hr>
+                        <h3>Товары</h3>
+                        <form id="itemForm">
+                            <input id="itemName" placeholder="Название товара" maxlength="100" required>
+                            <input id="itemQuantity" type="number" placeholder="Количество"
+                                   min="0.01" max="9999999999.99" step="0.01" value="1" required>
+                            <select id="itemUnit" required></select>
+                            <input id="itemComment" placeholder="Комментарий">
+                            <button id="saveItem">Добавить</button>
+                            <button type="button" class="link" id="cancelItem" hidden>Отмена</button>
+                        </form>
+                        <p id="itemError" class="message"></p>
+                        <p id="itemLoadError" class="message"></p>
+                        <div id="items"></div>
+                    </fieldset>
+                </div>
+            </fieldset>
+            <p id="plannerError" class="message" role="alert"></p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

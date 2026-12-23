@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация | BuyTogether</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="/logo.webp">
+    <script src="app.js" defer></script>
+</head>
+<body>
+<div class="auth-container">
+    <div class="card">
+        <div class="brand">
+            <img src="/logo.webp" alt="">
+            <h1>Buy<span>Together</span></h1>
+        </div>
+
+        <h2>Регистрация</h2>
+        <form id="registerForm">
+            <input id="displayName" type="text" placeholder="Ваше имя" maxlength="100" required>
+            <input id="email" type="email" placeholder="Электронная почта" required>
+            <input id="password" type="password" placeholder="Пароль" minlength="8" maxlength="64" required>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        <p id="message" class="message"></p>
+        <a href="/login.html">Уже есть аккаунт? Войти</a>
+    </div>
+</div>
+</body>
+</html>

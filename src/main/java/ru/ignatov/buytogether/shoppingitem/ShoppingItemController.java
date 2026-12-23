@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.ignatov.buytogether.shoppingitem.dto.CreateItemRequest;
 import ru.ignatov.buytogether.shoppingitem.dto.ItemResponse;
 import ru.ignatov.buytogether.shoppingitem.dto.UpdateItemRequest;
+import ru.ignatov.buytogether.shoppingitem.dto.AssignItemRequest;
 
 import java.security.Principal;
 import java.util.List;
@@ -40,5 +41,35 @@ public class ShoppingItemController {
     public void deleteItem(Principal principal, @PathVariable Long listId,
                            @PathVariable Long itemId, @RequestParam Long version) {
         shoppingItemService.deleteItem(principal.getName(), listId, itemId, version);
+    }
+
+    @PutMapping("/{itemId}/take")
+    public ItemResponse takeItem(Principal principal, @PathVariable Long listId,
+                                 @PathVariable Long itemId, @RequestParam Long version) {
+        return shoppingItemService.takeItem(principal.getName(), listId, itemId, version);
+    }
+
+    @PutMapping("/{itemId}/assign")
+    public ItemResponse assignItem(Principal principal, @PathVariable Long listId, @PathVariable Long itemId,
+                                        @Valid @RequestBody AssignItemRequest request) {
+        return shoppingItemService.assignItem(principal.getName(), listId, itemId, request);
+    }
+
+    @PutMapping("/{itemId}/decline")
+    public ItemResponse declineItem(Principal principal, @PathVariable Long listId,
+                                        @PathVariable Long itemId, @RequestParam Long version) {
+        return shoppingItemService.declineItem(principal.getName(), listId, itemId, version);
+    }
+
+    @PutMapping("/{itemId}/unassign")
+    public ItemResponse unassignItem(Principal principal, @PathVariable Long listId,
+                                        @PathVariable Long itemId, @RequestParam Long version) {
+        return shoppingItemService.unassignItem(principal.getName(), listId, itemId, version);
+    }
+
+    @PutMapping("/{itemId}/bought")
+    public ItemResponse markAsBought(Principal principal, @PathVariable Long listId,
+                                     @PathVariable Long itemId, @RequestParam Long version) {
+        return shoppingItemService.markAsBought(principal.getName(), listId, itemId, version);
     }
 }

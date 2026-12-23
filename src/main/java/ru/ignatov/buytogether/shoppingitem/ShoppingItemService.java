@@ -9,6 +9,7 @@ import ru.ignatov.buytogether.event.ShoppingEvent;
 import ru.ignatov.buytogether.group.GroupRepository;
 import ru.ignatov.buytogether.group.GroupService;
 import ru.ignatov.buytogether.group.ShoppingGroup;
+import ru.ignatov.buytogether.shoppingitem.dto.AssignItemRequest;
 import ru.ignatov.buytogether.shoppingitem.dto.CreateItemRequest;
 import ru.ignatov.buytogether.shoppingitem.dto.ItemResponse;
 import ru.ignatov.buytogether.shoppingitem.dto.UpdateItemRequest;
@@ -27,6 +28,12 @@ public class ShoppingItemService {
     private final EventRepository eventRepository;
     private final GroupRepository groupRepository;
     private final GroupService groupService;
+
+    private void checkAssignee(AppUser user, ShoppingItem item) {
+        if (!user.getId().equals(item.getAssigneeId())) {
+            throw new AccessDeniedException("Вы не являетесь ответственным за эту покупку");
+        }
+    }
 
     private Long getGroupId(Long listId) {
         ShoppingList list = shoppingListRepository.findById(listId).orElseThrow(
@@ -122,4 +129,76 @@ public class ShoppingItemService {
 
         shoppingItemRepository.delete(item);
     }
+
+    @Transactional
+    public ItemResponse takeItem(String email, Long listId, Long itemId, Long version) {
+        ShoppingGroup group = getGroupForItemChange(listId);
+        AppUser user = groupService.getGroupMember(email, group.getId());
+
+        ShoppingItem item = getItem(listId, itemId);
+        checkVersion(item, version);
+        item.take(user.getId());
+        shoppingItemRepository.flush();
+
+        return ItemResponse.from(item);
+    }
+
+    @Transactional
+    public ItemResponse assignItem(String email, Long listId, Long itemId, AssignItemRequest request) {
+        ShoppingGroup group = getGroupForItemChange(listId);
+        AppUser user = groupService.getGroupMember(email, group.getId());
+
+        groupService.checkOwner(user, group);
+        groupService.checkMembership(request.assigneeId(), group.getId());
+
+        ShoppingItem item = getItem(listId, itemId);
+        checkVersion(item, request.version());
+        item.assign(request.assigneeId());
+        shoppingItemRepository.flush();
+
+        return ItemResponse.from(item);
+    }
+
+    @Transactional
+    public ItemResponse declineItem(String email, Long listId, Long itemId, Long version) {
+        ShoppingGroup group = getGroupForItemChange(listId);
+        AppUser user = groupService.getGroupMember(email, group.getId());
+
+        ShoppingItem item = getItem(listId, itemId);
+        checkVersion(item, version);
+        checkAssignee(user, item);
+        item.release();
+        shoppingItemRepository.flush();
+
+        return ItemResponse.from(item);
+    }
+
+    @Transactional
+    public ItemResponse unassignItem(String email, Long listId, Long itemId, Long version) {
+        ShoppingGroup group = getGroupForItemChange(listId);
+        AppUser user = groupService.getGroupMember(email, group.getId());
+
+        groupService.checkOwner(user, group);
+        ShoppingItem item = getItem(listId, itemId);
+        checkVersion(item, version);
+        item.release();
+        shoppingItemRepository.flush();
+
+        return ItemResponse.from(item);
+    }
+
+    @Transactional
+    public ItemResponse markAsBought(String email, Long listId, Long itemId, Long version) {
+        ShoppingGroup group = getGroupForItemChange(listId);
+        AppUser user = groupService.getGroupMember(email, group.getId());
+
+        ShoppingItem item = getItem(listId, itemId);
+        checkVersion(item, version);
+        checkAssignee(user, item);
+        item.markAsBought();
+
+        shoppingItemRepository.flush();
+        return ItemResponse.from(item);
+    }
+
 }
