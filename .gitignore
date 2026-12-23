@@ -10,3 +10,5 @@ HELP.md
 logs/
 
 .env
+.postman/
+postman/

@@ -36,6 +36,7 @@ CREATE TABLE shopping_event (
 CREATE TABLE shopping_list(
     list_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     event_id bigint NOT NULL REFERENCES shopping_event(event_id) ON DELETE CASCADE,
+    created_by bigint NOT NULL REFERENCES app_user(user_id) ON DELETE RESTRICT,
     name varchar(100) NOT NULL CHECK(btrim(name) <> ''),
     created_at timestamptz NOT NULL DEFAULT NOW(),
 

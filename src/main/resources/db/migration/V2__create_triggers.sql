@@ -3,7 +3,7 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    NEW.update_at := statement_timestamp();
+    NEW.updated_at := statement_timestamp();
     RETURN NEW;
 END;
 $$;
